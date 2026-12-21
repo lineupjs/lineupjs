@@ -98,7 +98,9 @@ export function medianIndex(rows: ISequence<IDataRow>, col: INumberColumn) {
   const sorted = Array.from(data.filter((r) => !Number.isNaN(r.v))).sort((a, b) => numberCompare(a.v, b.v));
   const index = sorted[Math.floor(sorted.length / 2.0)];
   if (index === undefined) {
-    return { index: 0, row: sorted[0]!.r }; //error case
+    // all values are missing (NaN): fall back to the first row of the group, which renders as missing
+    const first: IDataRow = rows[Symbol.iterator]().next().value!;
+    return { index: 0, row: first };
   }
   return { index: index.i, row: index.r };
 }

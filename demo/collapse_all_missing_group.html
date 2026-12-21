@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <meta charset="UTF-8" />
+    <title>LineUp Collapse Group With Only Missing Values</title>
+
+    <link href="./LineUpJS.css" rel="stylesheet" />
+    <link href="./demo.css" rel="stylesheet" />
+    <style>
+      #status {
+        position: fixed;
+        right: 1em;
+        bottom: 1em;
+        z-index: 100;
+        padding: 0.5em 1em;
+        border-radius: 4px;
+        font: 14px sans-serif;
+        color: white;
+        background: #2e7d32;
+      }
+
+      #status.error {
+        background: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Regression demo for https://github.com/lineupjs/lineupjs/issues/765
+
+      The weighted sum (stack column) is missing as soon as one of its children is missing.
+      In group "only missing" column b is missing in every row, so the weighted sum is missing for the whole group.
+      Collapsing that group uses the stacked group renderer, which picks the median row via medianIndex.
+      Before the fix, medianIndex threw "Cannot read properties of undefined (reading 'r')" and the table body
+      was blank. With the fix, every group shows one aggregated row and the "only missing" group renders as missing.
+    -->
+    <div id="status">no error</div>
+    <script src="./LineUpJS.js"></script>
+
+    <script>
+      const status = document.getElementById('status');
+      const reportError = (msg) => {
+        status.textContent = 'error: ' + msg;
+        status.classList.add('error');
+      };
+      window.addEventListener('error', (evt) => reportError(evt.message));
+      window.addEventListener('unhandledrejection', (evt) => reportError(String(evt.reason)));
+
+      window.onload = function () {
+        const arr = [];
+        const groups = ['complete', 'some missing', 'only missing'];
+        for (let i = 0; i < 90; ++i) {
+          const group = groups[i % 3];
+          arr.push({
+            group,
+            a: Math.random() * 10,
+            b: group === 'only missing' || (group === 'some missing' && i % 2 === 0) ? NaN : Math.random() * 10,
+          });
+        }
+
+        const builder = LineUpJS.builder(arr);
+        builder.deriveColumns();
+        builder.ranking(
+          LineUpJS.buildRanking()
+            .aggregate()
+            .column('group')
+            .column('a')
+            .column('b')
+            .weightedSum('Weighted sum', 'a', 50, 'b', 50)
+            .groupBy('group')
+        );
+
+        const lineup = builder.build(document.body);
+        // once grouped, collapse all groups, same as clicking the collapse-all toggle in the aggregate column header
+        const ranking = lineup.data.getFirstRanking();
+        const collapseAllOnceGrouped = () => {
+          if (ranking.getGroups().length <= 1) {
+            return false; // grouping not applied yet
+          }
+          ranking.on(`${LineUpJS.Ranking.EVENT_GROUPS_CHANGED}.demo`, null);
+          lineup.data.aggregateAllOf(ranking, true);
+          return true;
+        };
+        if (!collapseAllOnceGrouped()) {
+          ranking.on(`${LineUpJS.Ranking.EVENT_GROUPS_CHANGED}.demo`, collapseAllOnceGrouped);
+        }
+      };
+    </script>
+  </body>
+</html>
