@@ -8,6 +8,7 @@ import type {
 } from './interfaces';
 import { cssClass } from '../styles';
 import { everyIndices } from '../model/internal';
+import { isAdditiveKey } from '../internal';
 import { rangeSelection } from '../provider/utils';
 
 export default class SelectionRenderer implements ICellRendererFactory {
@@ -26,7 +27,7 @@ export default class SelectionRenderer implements ICellRendererFactory {
           event.stopPropagation();
           if (event.shiftKey) {
             const ranking = col.findMyRanker()!.id;
-            if (rangeSelection(ctx.provider, ranking, d.i, i, event.ctrlKey)) {
+            if (rangeSelection(ctx.provider, ranking, d.i, i, isAdditiveKey(event))) {
               return;
             }
           }

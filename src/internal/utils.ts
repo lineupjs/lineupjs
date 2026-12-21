@@ -82,3 +82,11 @@ export function getSortLabel(method: string) {
       return String(method);
   }
 }
+
+/**
+ * whether the event requests an additive interaction, e.g. extending the selection or adding another sort/group criteria.
+ * Uses Ctrl on Windows/Linux and Cmd on macOS, since Ctrl+click opens the context menu on macOS.
+ */
+export function isAdditiveKey(evt: { ctrlKey: boolean; metaKey: boolean }): boolean {
+  return evt.ctrlKey || evt.metaKey;
+}

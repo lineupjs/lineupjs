@@ -8,6 +8,7 @@ import {
   isSortingAscByDefault,
   isSupportType,
 } from '../model';
+import { isAdditiveKey } from '../internal';
 import { cssClass } from '../styles';
 import ADialog, { dialogContext, type IDialogContext } from './dialogs/ADialog';
 import CategoricalColorMappingDialog from './dialogs/CategoricalColorMappingDialog';
@@ -71,7 +72,7 @@ const sort: IToolbarAction = {
   title: 'Sort', // basic ranking
   onClick: (col, evt, ctx, level) => {
     ctx.dialogManager.removeAboveLevel(level);
-    if (!evt.ctrlKey) {
+    if (!isAdditiveKey(evt)) {
       col.toggleMySorting();
       return;
     }
@@ -193,7 +194,7 @@ const group = ui(
   (col, evt, ctx, level) => {
     ctx.dialogManager.removeAboveLevel(level);
 
-    if (!evt.ctrlKey) {
+    if (!isAdditiveKey(evt)) {
       col.groupByMe();
       return;
     }
