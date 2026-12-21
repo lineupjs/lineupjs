@@ -1,4 +1,4 @@
-import { OrderedSet, AEventDispatcher, type IEventListener } from '../internal';
+import { OrderedSet, AEventDispatcher, type IEventListener, isAdditiveKey } from '../internal';
 import { type IGroupData, type IGroupItem, isGroup } from '../model';
 import type { IDataProvider } from '../provider';
 import { cssClass, engineCssClass } from '../styles';
@@ -76,7 +76,7 @@ export default class SelectionManager extends AEventDispatcher {
       this.body.classList.remove(cssClass('selection-active'));
       this.hr.classList.remove(cssClass('selection-active'));
 
-      this.select(evt.ctrlKey, startNode, endNode);
+      this.select(isAdditiveKey(evt), startNode, endNode);
     };
 
     if (this.selectionActivateFilter !== false) {
@@ -178,11 +178,11 @@ export default class SelectionManager extends AEventDispatcher {
       if (evt.shiftKey) {
         const relIndex = Number.parseInt(node.dataset.index!, 10);
         const ranking = node.parentElement!.dataset.ranking!;
-        if (rangeSelection(this.ctx.provider, ranking, dataIndex, relIndex, evt.ctrlKey)) {
+        if (rangeSelection(this.ctx.provider, ranking, dataIndex, relIndex, isAdditiveKey(evt))) {
           return;
         }
       }
-      this.ctx.provider.toggleSelection(dataIndex, evt.ctrlKey);
+      this.ctx.provider.toggleSelection(dataIndex, isAdditiveKey(evt));
     };
   }
 

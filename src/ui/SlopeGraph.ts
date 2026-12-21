@@ -3,6 +3,7 @@ import { type IGroupData, type IGroupItem, type IOrderedGroup, isGroup, Ranking 
 import { aria, cssClass, engineCssClass, SLOPEGRAPH_WIDTH } from '../styles';
 import { type IRankingHeaderContextContainer, EMode } from './interfaces';
 import { forEachIndices, filterIndices } from '../model/internal';
+import { isAdditiveKey } from '../internal';
 
 interface ISlope {
   isSelected(selection: { has(dataIndex: number): boolean }): boolean;
@@ -554,7 +555,7 @@ export default class SlopeGraph implements ITableSection {
       const s: ISlope = (path as any).__data__;
       const p = this.ctx.provider;
       const ids = s.dataIndices;
-      if (evt.ctrlKey) {
+      if (isAdditiveKey(evt)) {
         ids.forEach((id) => p.toggleSelection(id, true));
       } else {
         // either unset or set depending on the first state

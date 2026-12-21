@@ -1,4 +1,4 @@
-import { equalArrays, fixCSS, clear, concat, equal } from '../../src/internal/utils';
+import { equalArrays, fixCSS, clear, concat, equal, isAdditiveKey } from '../../src/internal/utils';
 
 describe('equalArrays', () => {
   it('empty', () => {
@@ -98,5 +98,23 @@ describe('concat', () => {
         [5, 6],
       ])
     ).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe('isAdditiveKey', () => {
+  it('no modifier', () => {
+    expect(isAdditiveKey(new MouseEvent('click'))).toBe(false);
+  });
+
+  it('ctrl (Windows/Linux)', () => {
+    expect(isAdditiveKey(new MouseEvent('click', { ctrlKey: true }))).toBe(true);
+  });
+
+  it('cmd (macOS)', () => {
+    expect(isAdditiveKey(new MouseEvent('click', { metaKey: true }))).toBe(true);
+  });
+
+  it('shift only', () => {
+    expect(isAdditiveKey(new MouseEvent('click', { shiftKey: true }))).toBe(false);
   });
 });
